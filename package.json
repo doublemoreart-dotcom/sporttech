@@ -13,7 +13,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "check": "npm run lint && npm test",
     "assets:social": "node scripts/generate-share-assets.mjs",
-    "sync": "bash scripts/sync-static-pages.sh",
+    "sync": "npm run build && bash scripts/sync-static-pages.sh",
     "sync:main-site": "bash scripts/sync-main-site.sh",
     "sync:main-site:dry-run": "bash scripts/sync-main-site.sh --dry-run",
     "verify:static": "node scripts/verify-static-output.mjs",
@@ -24,6 +24,7 @@
     "update:deploy": "bash scripts/update-flow.sh --deploy"
   },
   "dependencies": {
+    "gsap": "^3.15.0",
     "next": "16.2.6",
     "react": "19.2.6",
     "react-dom": "19.2.6"

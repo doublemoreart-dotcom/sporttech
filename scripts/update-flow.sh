@@ -95,6 +95,13 @@ echo "Local artifacts ready:"
 echo "  ../../outputs/sporttech-budget-static-v2.html"
 echo "  ../../outputs/github-pages/sporttech/index.html"
 echo
+echo "Local review anchors:"
+echo "  ../../outputs/sporttech-budget-static-v2.html#overview"
+echo "  ../../outputs/sporttech-budget-static-v2.html#query"
+echo "  ../../outputs/sporttech-budget-static-v2.html#sports"
+echo "  ../../outputs/sporttech-budget-static-v2.html#sources"
+echo "  Hard refresh if the in-app browser is already open; static fallback JS controls menu active state."
+echo
 echo "Publish remains manual."
 echo
 echo "If the user says '推 Git' for source only:"

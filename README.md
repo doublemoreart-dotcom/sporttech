@@ -144,6 +144,17 @@ npm run verify:static
 ../../outputs/sporttech-budget-static-v2.html
 ```
 
+每次改到 header、menu、section 間距、preloading、GSAP 或 fallback script，請直接刷新檢查以下錨點。靜態版不會 hydrate React，因此 menu active、hash 對位、抽屜與篩選都必須由 fallback script 正常接手：
+
+```text
+../../outputs/sporttech-budget-static-v2.html#overview
+../../outputs/sporttech-budget-static-v2.html#query
+../../outputs/sporttech-budget-static-v2.html#sports
+../../outputs/sporttech-budget-static-v2.html#sources
+```
+
+若 in-app browser 已開著舊檔，請硬刷新；不要只看目前停留畫面，因為瀏覽器可能保留舊的 hash 位置或舊 fallback script。
+
 正式站同步來源：
 
 ```text

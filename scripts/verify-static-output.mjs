@@ -55,8 +55,20 @@ for (const target of targets) {
   assert.match(html, /static-drawer-layer/, `${target}: missing static drawer behavior`);
   assert.match(html, /document\.querySelectorAll\("\[data-filter-layer\]"\)/, `${target}: layer tag filters missing`);
   assert.match(html, /document\.querySelectorAll\("\[data-filter-location\]"\)/, `${target}: location tag filters missing`);
+  assert.match(html, /syncStaticNavFromHash/, `${target}: static header nav hash sync missing`);
+  assert.match(html, /syncStaticNavFromScroll/, `${target}: static header nav scroll sync missing`);
+  assert.match(html, /section\.offsetTop - headerHeight - 22/, `${target}: static sticky header offset missing`);
+  assert.match(html, /data-nav-target="sports"/, `${target}: static sport nav target missing`);
+  assert.match(html, /nav\.scrollTo/, `${target}: static mobile nav centering missing`);
+  assert.match(html, /animateSportDetailOpen/, `${target}: static sport detail open animation missing`);
+  assert.match(html, /translateY\(-18px\) scale\(0\.985\)/, `${target}: static sport detail animation should be noticeable`);
+  assert.match(html, /animateSportToggle/, `${target}: static sport toggle feedback missing`);
+  assert.match(html, /animateStaticDrawerOpen/, `${target}: static drawer open animation missing`);
+  assert.match(html, /translateX\(-50%\) translateY\(100%\) scale\(0\.985\)/, `${target}: static drawer should slide up from bottom`);
+  assert.match(html, /dataset\.closing/, `${target}: static drawer close animation guard missing`);
 
   assert.doesNotMatch(html, /<script id="_R_">/, `${target}: static output should not hydrate React`);
+  assert.doesNotMatch(html, /scrollIntoView/, `${target}: static nav must not use scrollIntoView because it shifts vertical anchors`);
   assert.doesNotMatch(html, /<details class="select-menu"/, `${target}: dropdown filters should not render`);
   assert.doesNotMatch(html, /type="checkbox"/, `${target}: filter checkboxes should not render`);
   assert.doesNotMatch(html, /import\("assets\//, `${target}: dynamic imports must not use bare asset specifiers`);

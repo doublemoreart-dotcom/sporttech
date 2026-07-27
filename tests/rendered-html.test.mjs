@@ -92,9 +92,11 @@ test("documents the local and git version boundary", async () => {
     renderer,
     updateFlow,
     syncMainSite,
+    verifyStatic,
     verifyPublicSite,
     diagnosePublicSite,
     generateShareAssets,
+    sporttechMotion,
     packageJson,
   ] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
@@ -105,9 +107,11 @@ test("documents the local and git version boundary", async () => {
     readFile(new URL("../scripts/render-static-page.mjs", import.meta.url), "utf8"),
     readFile(new URL("../scripts/update-flow.sh", import.meta.url), "utf8"),
     readFile(new URL("../scripts/sync-main-site.sh", import.meta.url), "utf8"),
+    readFile(new URL("../scripts/verify-static-output.mjs", import.meta.url), "utf8"),
     readFile(new URL("../scripts/verify-public-site.sh", import.meta.url), "utf8"),
     readFile(new URL("../scripts/diagnose-public-site.sh", import.meta.url), "utf8"),
     readFile(new URL("../scripts/generate-share-assets.mjs", import.meta.url), "utf8"),
+    readFile(new URL("../app/SporttechMotion.tsx", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
   ]);
 
@@ -225,11 +229,19 @@ test("documents the local and git version boundary", async () => {
   assert.match(renderer, /wireStaticInteractions/);
   assert.match(renderer, /sortSportRows/);
   assert.match(renderer, /toggleSportDetail/);
+  assert.match(renderer, /animateSportDetailOpen/);
+  assert.match(renderer, /translateY\(-18px\) scale\(0\.985\)/);
+  assert.match(renderer, /animateSportToggle/);
   assert.match(renderer, /data-sport-sort/);
   assert.match(renderer, /data-sport-toggle/);
   assert.match(renderer, /favicon\.ico/);
   assert.match(renderer, /og-image\.png/);
   assert.match(renderer, /static-drawer-layer/);
+  assert.match(renderer, /animateStaticDrawerOpen/);
+  assert.match(renderer, /translateX\(-50%\) translateY\(100%\) scale\(0\.985\)/);
+  assert.match(renderer, /dataset\.closing/);
+  assert.match(renderer, /closeDrawers\(true\)/);
+  assert.match(renderer, /exitAnimation\.finished\.finally/);
   assert.match(renderer, /allLanes\(\)\.forEach\(\(lane\) => lane\.classList\.remove\("active"\)\)/);
   assert.match(renderer, /openFlowDrawer\(flow\);\n\s*allLanes\(\)\.forEach\(\(item\) => item\.classList\.toggle\("active", item === lane\)\)/);
   assert.match(renderer, /lucideIcon\(metric\.flowIcons\[index\]\)/);
@@ -281,6 +293,52 @@ test("documents the local and git version boundary", async () => {
   assert.match(readme, /不要只看 HTTP 200/);
   assert.match(readme, /主站 workflow 會從 `doublemoreart-dotcom\/sporttech:gh-pages` 同步/);
   assert.match(packageJson, /"status:public": "bash scripts\/diagnose-public-site\.sh"/);
+  assert.match(packageJson, /"sync": "npm run build && bash scripts\/sync-static-pages\.sh"/);
+  assert.match(packageJson, /"gsap":/);
+  assert.match(page, /import \{ SporttechMotion \} from "\.\/SporttechMotion"/);
+  assert.match(page, /<SporttechMotion \/>/);
+  assert.match(page, /const navItems = \[/);
+  assert.match(page, /syncSectionFromScroll/);
+  assert.match(page, /window\.addEventListener\("scroll", syncSectionFromScroll, \{ passive: true \}\)/);
+  assert.match(page, /window\.addEventListener\("resize", syncSectionFromScroll\)/);
+  assert.match(page, /window\.innerHeight \* 0\.18/);
+  assert.doesNotMatch(page, /IntersectionObserver/);
+  assert.match(page, /useState<NavSectionId \| null>\(null\)/);
+  assert.match(page, /window\.location\.hash\.replace\("#", ""\)/);
+  assert.match(page, /window\.addEventListener\("hashchange", syncSectionFromHash\)/);
+  assert.match(page, /section\.offsetTop - headerHeight - 22/);
+  assert.match(page, /aria-current=\{activeSection === item\.id \? "location" : undefined\}/);
+  assert.match(page, /data-nav-target=\{item\.id\}/);
+  assert.match(page, /nav\.scrollTo/);
+  assert.match(page, /activeLink\.offsetLeft/);
+  assert.doesNotMatch(page, /activeLink\?\.scrollIntoView/);
+  assert.match(page, /motion-reveal/);
+  assert.match(sporttechMotion, /import \{ gsap \} from "gsap"/);
+  assert.match(sporttechMotion, /prefers-reduced-motion: reduce/);
+  assert.match(sporttechMotion, /MutationObserver/);
+  assert.match(sporttechMotion, /\.drawer-layer/);
+  assert.match(sporttechMotion, /\.drawer-panel/);
+  assert.match(sporttechMotion, /\.drawer-scroll > \*/);
+  assert.match(sporttechMotion, /yPercent: 100/);
+  assert.match(sporttechMotion, /scale: 0\.985/);
+  assert.match(sporttechMotion, /\.drawer-handle/);
+  assert.match(sporttechMotion, /\.drawer-topline/);
+  assert.match(sporttechMotion, /\.preloader-card/);
+  assert.match(sporttechMotion, /\.preloader-icon/);
+  assert.match(sporttechMotion, /\.site-header nav/);
+  assert.match(sporttechMotion, /scrollLeft/);
+  assert.match(sporttechMotion, /\.lane-map/);
+  assert.match(sporttechMotion, /\.metric, \.query-step, \.lane/);
+  assert.match(sporttechMotion, /interactiveSelector/);
+  assert.match(sporttechMotion, /pointerenter/);
+  assert.match(sporttechMotion, /pointerdown/);
+  assert.match(sporttechMotion, /\.stage-tag, \.lane/);
+  assert.match(sporttechMotion, /back\.out\(2\)/);
+  assert.match(sporttechMotion, /\[data-sport-detail\]/);
+  assert.match(sporttechMotion, /attributeFilter: \["hidden"\]/);
+  assert.match(sporttechMotion, /scale: 0\.985/);
+  assert.match(sporttechMotion, /y: -18/);
+  assert.match(sporttechMotion, /blur\(2px\)/);
   assert.match(verifyPublicSite, /doublemoreart-dotcom\/dinopeng-com/);
   assert.match(verifyPublicSite, /G-K8SEFVT51N/);
   assert.match(verifyPublicSite, /<title>運動X科技預算小幫手<\/title>/);
@@ -290,6 +348,10 @@ test("documents the local and git version boundary", async () => {
   assert.match(verifyPublicSite, /assets\/favicon\.ico/);
   assert.match(verifyPublicSite, /assets\/og-image\.png/);
   assert.match(verifyPublicSite, /Live HTML size differs from remote raw HTML/);
+  assert.match(verifyStatic, /syncStaticNavFromHash/);
+  assert.match(verifyStatic, /syncStaticNavFromScroll/);
+  assert.match(verifyStatic, /static sticky header offset missing/);
+  assert.match(verifyStatic, /scrollIntoView/);
   assert.match(diagnosePublicSite, /SportTech public deployment status/);
   assert.match(diagnosePublicSite, /doublemoreart-dotcom\/sporttech/);
   assert.match(diagnosePublicSite, /doublemoreart-dotcom\/dinopeng-com/);
@@ -307,6 +369,10 @@ test("documents the local and git version boundary", async () => {
   assert.match(readme, /收到明確「推 Git」或「部署」指令前，不進行 commit、push、登入或 token 建立/);
   assert.match(readme, /### 1\. 本機審查/);
   assert.match(readme, /npm run update:local/);
+  assert.match(readme, /sporttech-budget-static-v2\.html#overview/);
+  assert.match(readme, /sporttech-budget-static-v2\.html#query/);
+  assert.match(readme, /sporttech-budget-static-v2\.html#sports/);
+  assert.match(readme, /靜態版不會 hydrate React/);
   assert.match(readme, /npm run assets:social/);
   assert.match(readme, /重產 favicon 與社群分享縮圖/);
   assert.match(readme, /社群轉發 metadata/);
@@ -354,6 +420,9 @@ test("documents the local and git version boundary", async () => {
   assert.match(updateFlow, /npm run assets:social/);
   assert.match(updateFlow, /Step 6\/6: review local change summary/);
   assert.match(updateFlow, /skip deploy by design/);
+  assert.match(updateFlow, /Local review anchors/);
+  assert.match(updateFlow, /sporttech-budget-static-v2\.html#sports/);
+  assert.match(updateFlow, /static fallback JS controls menu active state/);
   assert.match(updateFlow, /Do not sync the main site or push Git until the user explicitly asks/);
   assert.match(updateFlow, /npm run sync:main-site/);
   assert.match(updateFlow, /git status -sb/);
@@ -409,6 +478,15 @@ test("keeps the workbench and lane cards vertically sequenced", async () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*html\s*\{[\s\S]*scroll-behavior: auto/);
   assert.match(css, /\.site-header\s*\{[\s\S]*position: sticky/);
   assert.match(css, /\.site-header\s*\{[\s\S]*top: 0/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\.active/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\s*\{[\s\S]*display: inline-flex/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\):hover,[\s\S]*\.site-header a:not\(\.site-logo\):focus-visible\s*\{[\s\S]*background: rgba\(251, 248, 239, 1\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\):hover,[\s\S]*\.site-header a:not\(\.site-logo\):focus-visible\s*\{[\s\S]*border-color: var\(--teal\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\):hover,[\s\S]*\.site-header a:not\(\.site-logo\):focus-visible\s*\{[\s\S]*inset 0 -3px 0 rgba\(46, 112, 104, 0\.28\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\[aria-current="location"\]\s*\{[\s\S]*background: rgba\(251, 248, 239, 0\.96\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\[aria-current="location"\]\s*\{[\s\S]*border-color: var\(--teal\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\[aria-current="location"\]::before\s*\{[\s\S]*background: var\(--teal\)/);
+  assert.match(css, /\.site-header a:not\(\.site-logo\)\.active:hover/);
   assert.match(css, /\.site-logo\s*\{[\s\S]*display: inline-flex/);
   assert.match(css, /\.site-logo\s*\{[\s\S]*font-size: 0\.96rem/);
   assert.match(css, /\.site-logo-mark\s*\{[\s\S]*height: 42px/);
@@ -500,7 +578,11 @@ test("uses a bottom drawer for detail reading", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(css, /\.drawer-panel\s*\{[\s\S]*height: 70vh/);
+  assert.match(css, /\.drawer-backdrop\s*\{[\s\S]*backdrop-filter: blur\(2px\)/);
+  assert.match(css, /\.drawer-backdrop\s*\{[\s\S]*will-change: opacity/);
+  assert.match(css, /\.drawer-panel\s*\{[\s\S]*will-change: opacity, transform/);
   assert.match(css, /\.drawer-scroll\s*\{[\s\S]*overflow: auto/);
+  assert.match(css, /\.drawer-scroll > \*\s*\{[\s\S]*will-change: opacity, transform/);
   assert.match(css, /\.public-info-grid\s*\{[\s\S]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /\.source-links\s*\{/);
   assert.match(css, /@media \(max-width: 1040px\)\s*\{[\s\S]*\.metrics\s*\{[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
@@ -554,10 +636,11 @@ test("keeps responsive layout and interaction affordances reviewable", async () 
   ]);
 
   assert.match(page, /aria-label="主要區塊"/);
-  assert.match(page, /href="#overview"/);
-  assert.match(page, /href="#query"/);
-  assert.match(page, /href="#sports"/);
-  assert.match(page, /href="#sources"/);
+  assert.match(page, /id: "overview", label: "總覽說明"/);
+  assert.match(page, /id: "query", label: "查詢預算"/);
+  assert.match(page, /id: "sports", label: "運動項目表"/);
+  assert.match(page, /id: "sources", label: "資料來源"/);
+  assert.match(page, /href=\{`#\$\{item\.id\}`\}/);
   assert.match(page, /sportBudgetRows/);
   assert.match(page, /sportSort/);
   assert.match(page, /expandedSports/);
@@ -628,7 +711,8 @@ test("adds a sport-oriented budget table for public clues", async () => {
   assert.match(data, /nextCheck/);
   assert.match(data, /sourceRefs: \["nstc", "gstp", "sports", "pcc"\]/);
 
-  assert.match(page, /href="#sports">運動項目表<\/a>/);
+  assert.match(page, /id: "sports", label: "運動項目表"/);
+  assert.match(page, /href=\{`#\$\{item\.id\}`\}/);
   assert.match(page, /<section className="sports-budget-section" id="sports"/);
   assert.match(page, /<h2 id="sports-title">/);
   assert.match(page, /運動項目預算表/);
@@ -672,6 +756,7 @@ test("adds a sport-oriented budget table for public clues", async () => {
   assert.match(css, /\.linked-clues li::before\s*\{/);
   assert.match(css, /\.linked-clues li::before\s*\{[\s\S]*background: var\(--teal\)/);
   assert.match(css, /\.sport-detail-row\[hidden\]\s*\{/);
+  assert.match(css, /\.sport-detail-row td\s*\{[\s\S]*transform-origin: top center/);
   assert.match(css, /\.sport-detail-grid\s*\{/);
   assert.match(css, /\.status-pill\s*\{/);
   assert.match(css, /\.status-pill\s*\{[\s\S]*border-radius: 14px/);

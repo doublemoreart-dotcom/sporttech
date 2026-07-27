@@ -229,27 +229,71 @@ p {
 }
 
 .site-header a:not(.site-logo) {
+  align-items: center;
   background: rgba(251, 248, 239, 0.74);
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink);
+  display: inline-flex;
   font-size: 0.94rem;
   font-weight: 800;
+  gap: 7px;
   min-height: 40px;
   padding: 9px 14px;
+  position: relative;
   text-decoration: none;
   transition:
+    background 160ms ease,
     border-color 160ms ease,
+    color 160ms ease,
     box-shadow 160ms ease,
     transform 160ms ease;
 }
 
 .site-header a:not(.site-logo):hover,
 .site-header a:not(.site-logo):focus-visible {
-  border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--shadow);
+  background: rgba(251, 248, 239, 1);
+  border-color: var(--teal);
+  box-shadow:
+    inset 0 -3px 0 rgba(46, 112, 104, 0.28),
+    0 0 0 3px rgba(46, 112, 104, 0.08);
+  color: var(--ink);
   outline: none;
-  transform: translate(-1px, -1px);
+  transform: translateY(-1px);
+}
+
+.site-header a:not(.site-logo).active,
+.site-header a:not(.site-logo)[aria-current="location"] {
+  background: rgba(251, 248, 239, 0.96);
+  border-color: var(--teal);
+  box-shadow:
+    inset 0 0 0 2px rgba(46, 112, 104, 0.28),
+    0 0 0 4px rgba(46, 112, 104, 0.08);
+  color: var(--ink);
+  padding-left: 13px;
+}
+
+.site-header a:not(.site-logo).active::before,
+.site-header a:not(.site-logo)[aria-current="location"]::before {
+  background: var(--teal);
+  border-radius: 999px;
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 8px;
+  width: 8px;
+}
+
+.site-header a:not(.site-logo).active:hover,
+.site-header a:not(.site-logo)[aria-current="location"]:hover,
+.site-header a:not(.site-logo).active:focus-visible,
+.site-header a:not(.site-logo)[aria-current="location"]:focus-visible {
+  background: rgba(251, 248, 239, 1);
+  border-color: var(--teal);
+  box-shadow:
+    inset 0 0 0 2px rgba(46, 112, 104, 0.34),
+    3px 3px 0 rgba(46, 112, 104, 0.2);
+  color: var(--ink);
 }
 
 .masthead {
@@ -1548,6 +1592,7 @@ li {
 .sport-detail-row td {
   background: rgba(240, 230, 214, 0.42);
   padding: 0;
+  transform-origin: top center;
 }
 
 .sport-detail-grid {
@@ -1685,15 +1730,16 @@ li {
 
 .drawer-backdrop {
   background: rgba(21, 25, 27, 0.28);
+  backdrop-filter: blur(2px);
   border: 0;
   inset: 0;
   padding: 0;
   position: absolute;
+  will-change: opacity;
   width: 100%;
 }
 
 .drawer-panel {
-  animation: drawer-rise 220ms ease-out;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px 8px 0 0;
@@ -1704,6 +1750,7 @@ li {
   overflow: hidden;
   position: absolute;
   transform: translateX(-50%);
+  will-change: opacity, transform;
   width: min(1240px, calc(100% - 32px));
 }
 
@@ -1748,6 +1795,10 @@ li {
   height: calc(70vh - 71px);
   overflow: auto;
   padding: 20px 24px 28px;
+}
+
+.drawer-scroll > * {
+  will-change: opacity, transform;
 }
 
 .drawer-detail-grid {
@@ -2134,7 +2185,8 @@ li {
   }
 
   h1 {
-    font-size: 2.35rem;
+    font-size: clamp(1.95rem, 8.4vw, 2.12rem);
+    text-wrap: balance;
   }
 
   .hero-visual img {

@@ -350,6 +350,61 @@ const staticFallbackScript = `<script>
     updateFilterUi();
   }
 
+  function navLinks() {
+    return Array.from(document.querySelectorAll(".site-header [data-nav-target]"));
+  }
+
+  function setActiveNav(sectionId) {
+    navLinks().forEach((link) => {
+      const isActive = link.dataset.navTarget === sectionId;
+      link.classList.toggle("active", isActive);
+      if (isActive) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+
+    const activeLink = document.querySelector(\`.site-header [data-nav-target="\${sectionId}"]\`);
+    const nav = activeLink?.closest("nav");
+    if (!(activeLink instanceof HTMLElement) || !(nav instanceof HTMLElement)) return;
+
+    const targetLeft = activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2;
+    nav.scrollTo({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      left: Math.max(0, targetLeft),
+    });
+  }
+
+  function scrollToStaticSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    const headerHeight = document.querySelector(".site-header")?.offsetHeight ?? 0;
+    window.scrollTo({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      top: Math.max(0, section.offsetTop - headerHeight - 22),
+    });
+  }
+
+  function syncStaticNavFromHash({ scroll = false } = {}) {
+    const sectionId = window.location.hash.replace("#", "");
+    const target = document.querySelector(\`.site-header [data-nav-target="\${sectionId}"]\`);
+    if (!target) return false;
+    setActiveNav(sectionId);
+    if (scroll) window.requestAnimationFrame(() => scrollToStaticSection(sectionId));
+    return true;
+  }
+
+  function syncStaticNavFromScroll() {
+    const sections = navLinks()
+      .map((link) => document.getElementById(link.dataset.navTarget))
+      .filter(Boolean);
+    if (sections.length === 0) return;
+
+    const headerHeight = document.querySelector(".site-header")?.offsetHeight ?? 0;
+    const readingLine = window.scrollY + headerHeight + window.innerHeight * 0.18;
+    const currentSection =
+      [...sections].reverse().find((section) => section.offsetTop <= readingLine) ?? sections[0];
+    setActiveNav(currentSection.id);
+  }
+
   const sportSortState = { key: "sport", direction: "asc" };
 
   function sportAmountRank(value) {
@@ -415,12 +470,41 @@ const staticFallbackScript = `<script>
     updateSportToolbar();
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function animateSportDetailOpen(detail) {
+    if (prefersReducedMotion() || typeof detail.animate !== "function") return;
+    detail.animate(
+      [
+        { opacity: 0, transform: "translateY(-18px) scale(0.985)", filter: "blur(2px)" },
+        { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
+      ],
+      { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+  }
+
+  function animateSportToggle(toggle) {
+    if (prefersReducedMotion() || typeof toggle.animate !== "function") return;
+    toggle.animate(
+      [
+        { transform: "scale(0.92) rotate(-8deg)" },
+        { transform: "scale(1.05) rotate(0deg)" },
+        { transform: "scale(1) rotate(0deg)" },
+      ],
+      { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+  }
+
   function toggleSportDetail(sport) {
     const detail = document.querySelector(\`[data-sport-detail="\${CSS.escape(sport)}"]\`);
     const toggle = document.querySelector(\`[data-sport-toggle="\${CSS.escape(sport)}"]\`);
     if (!detail || !toggle) return;
     const willOpen = detail.hidden;
     detail.hidden = !willOpen;
+    if (willOpen) animateSportDetailOpen(detail);
+    animateSportToggle(toggle);
     toggle.setAttribute("aria-expanded", String(willOpen));
     const icon = toggle.querySelector(".sport-toggle-icon");
     if (icon) icon.textContent = willOpen ? "−" : "+";
@@ -430,17 +514,88 @@ const staticFallbackScript = `<script>
   function setAllSportDetails(open) {
     document.querySelectorAll("[data-sport-detail]").forEach((detail) => {
       detail.hidden = !open;
+      if (open) animateSportDetailOpen(detail);
       const sport = detail.dataset.sportDetail;
       const toggle = document.querySelector(\`[data-sport-toggle="\${CSS.escape(sport)}"]\`);
       toggle?.setAttribute("aria-expanded", String(open));
+      if (toggle) animateSportToggle(toggle);
       const icon = toggle?.querySelector(".sport-toggle-icon");
       if (icon) icon.textContent = open ? "−" : "+";
     });
     updateSportToolbar();
   }
 
-  function closeDrawers() {
-    document.querySelectorAll(".static-drawer-layer").forEach((node) => node.remove());
+  function animateStaticDrawerOpen(drawer) {
+    if (prefersReducedMotion()) return;
+    const backdrop = drawer.querySelector(".drawer-backdrop");
+    const panel = drawer.querySelector(".drawer-panel");
+    const handle = drawer.querySelector(".drawer-handle");
+    const topline = drawer.querySelector(".drawer-topline");
+    const content = drawer.querySelectorAll(".drawer-scroll > *");
+
+    backdrop?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 280,
+      easing: "cubic-bezier(.2,.8,.2,1)",
+      fill: "both",
+    });
+    panel?.animate(
+      [
+        { opacity: 0, transform: "translateX(-50%) translateY(100%) scale(0.985)" },
+        { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
+      ],
+      { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" },
+    );
+    handle?.animate([{ opacity: 0, transform: "translateX(-50%) scaleX(0.55)" }, { opacity: 1, transform: "translateX(-50%) scaleX(1)" }], {
+      delay: 200,
+      duration: 220,
+      easing: "cubic-bezier(.2,.8,.2,1)",
+      fill: "both",
+    });
+    topline?.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], {
+      delay: 120,
+      duration: 240,
+      easing: "cubic-bezier(.2,.8,.2,1)",
+      fill: "both",
+    });
+    content.forEach((item, index) => {
+      item.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "translateY(0)" }], {
+        delay: 180 + index * 45,
+        duration: 320,
+        easing: "cubic-bezier(.2,.8,.2,1)",
+        fill: "both",
+      });
+    });
+  }
+
+  function closeDrawers(immediate = false) {
+    document.querySelectorAll(".static-drawer-layer").forEach((node) => {
+      if (immediate || prefersReducedMotion()) {
+        node.remove();
+        return;
+      }
+
+      if (node.dataset.closing === "true") return;
+      node.dataset.closing = "true";
+      const backdrop = node.querySelector(".drawer-backdrop");
+      const panel = node.querySelector(".drawer-panel");
+      backdrop?.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 180,
+        easing: "cubic-bezier(.4,0,1,1)",
+        fill: "forwards",
+      });
+      const exitAnimation = panel?.animate(
+        [
+          { opacity: 1, transform: "translateX(-50%) translateY(0) scale(1)" },
+          { opacity: 0, transform: "translateX(-50%) translateY(32px) scale(0.992)" },
+        ],
+        { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
+      );
+      if (exitAnimation) {
+        exitAnimation.finished.finally(() => node.remove());
+      } else {
+        setTimeout(() => node.remove(), 220);
+      }
+    });
     allLanes().forEach((lane) => lane.classList.remove("active"));
   }
 
@@ -478,7 +633,7 @@ const staticFallbackScript = `<script>
   }
 
   function openFlowDrawer(flow) {
-    closeDrawers();
+    closeDrawers(true);
     const drawer = document.createElement("div");
     drawer.className = "drawer-layer static-drawer-layer";
     drawer.setAttribute("role", "dialog");
@@ -515,14 +670,15 @@ const staticFallbackScript = `<script>
           </div>
         </div>
       </article>\`;
-    drawer.querySelector(".drawer-backdrop").addEventListener("click", closeDrawers);
-    drawer.querySelector(".close-button").addEventListener("click", closeDrawers);
+    drawer.querySelector(".drawer-backdrop").addEventListener("click", () => closeDrawers());
+    drawer.querySelector(".close-button").addEventListener("click", () => closeDrawers());
     document.body.append(drawer);
+    animateStaticDrawerOpen(drawer);
     drawer.querySelector(".close-button")?.focus();
   }
 
   function openMetricDrawer(metric) {
-    closeDrawers();
+    closeDrawers(true);
     const drawer = document.createElement("div");
     drawer.className = "drawer-layer metric-drawer-layer static-drawer-layer";
     drawer.setAttribute("role", "dialog");
@@ -544,9 +700,10 @@ const staticFallbackScript = `<script>
           <section class="metric-source-section metric-info-block compact"><h3>相關連結</h3><ul>\${sourceLinks(metric.sourceRefs)}</ul></section>
         </div>
       </aside>\`;
-    drawer.querySelector(".metric-drawer-backdrop").addEventListener("click", closeDrawers);
-    drawer.querySelector(".close-button").addEventListener("click", closeDrawers);
+    drawer.querySelector(".metric-drawer-backdrop").addEventListener("click", () => closeDrawers());
+    drawer.querySelector(".close-button").addEventListener("click", () => closeDrawers());
     document.body.append(drawer);
+    animateStaticDrawerOpen(drawer);
     drawer.querySelector(".close-button")?.focus();
   }
 
@@ -559,6 +716,19 @@ const staticFallbackScript = `<script>
       document.querySelector(".preloader")?.remove();
       document.querySelector(".site-shell")?.classList.remove("loading-shell");
     });
+    navLinks().forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const sectionId = link.dataset.navTarget;
+        if (!sectionId) return;
+        event.preventDefault();
+        history.pushState(null, "", \`#\${sectionId}\`);
+        setActiveNav(sectionId);
+        scrollToStaticSection(sectionId);
+      });
+    });
+    window.addEventListener("hashchange", () => syncStaticNavFromHash({ scroll: true }));
+    window.addEventListener("scroll", syncStaticNavFromScroll, { passive: true });
+    window.addEventListener("resize", syncStaticNavFromScroll);
     document.querySelectorAll(".metric").forEach((button, index) => {
       button.addEventListener("click", () => openMetricDrawer(flowData.metrics[index]));
     });
@@ -623,6 +793,9 @@ const staticFallbackScript = `<script>
     });
     updateResults();
     updateSportToolbar();
+    if (!syncStaticNavFromHash({ scroll: true })) {
+      syncStaticNavFromScroll();
+    }
   }
 
   function startStaticFallbackIfNeeded() {

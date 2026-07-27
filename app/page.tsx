@@ -14,6 +14,7 @@ import {
   type Layer,
   type Stage,
 } from "./budget-data";
+import { SporttechMotion } from "./SporttechMotion";
 
 const lucidePaths: Record<string, ReactNode> = {
   activity: (
@@ -220,8 +221,16 @@ const budgetRoute = [
   { icon: "users", label: "選手/民眾", role: "訓練、使用與成果回饋" },
 ];
 
+const navItems = [
+  { id: "overview", label: "總覽說明" },
+  { id: "query", label: "查詢預算" },
+  { id: "sports", label: "運動項目表" },
+  { id: "sources", label: "資料來源" },
+] as const;
+
 type SportSortKey = "sport" | "clues" | "amount" | "status";
 type SportSortDirection = "asc" | "desc";
+type NavSectionId = (typeof navItems)[number]["id"];
 
 const sportSortLabels: Record<SportSortKey, string> = {
   sport: "運動項目",
@@ -254,6 +263,7 @@ export default function Home() {
   const [activeFlow, setActiveFlow] = useState(flows[0].id);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeMetric, setActiveMetric] = useState<(typeof metrics)[number] | null>(null);
+  const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
   const [itemView, setItemView] = useState<"list" | "card">("card");
   const [isPreloading, setIsPreloading] = useState(true);
   const [sportSort, setSportSort] = useState<{
@@ -269,6 +279,88 @@ export default function Home() {
   useEffect(() => {
     (window as Window & { __sporttechHydrated?: boolean }).__sporttechHydrated = true;
   }, []);
+
+  useEffect(() => {
+    const syncSectionFromHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      const hashSection = navItems.find((item) => item.id === hash)?.id;
+
+      if (hashSection) {
+        setActiveSection(hashSection);
+        window.requestAnimationFrame(() => {
+          const section = document.getElementById(hashSection);
+          const headerHeight =
+            document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+
+          if (!section) return;
+
+          window.scrollTo({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+            top: Math.max(0, section.offsetTop - headerHeight - 22),
+          });
+        });
+      }
+    };
+
+    syncSectionFromHash();
+    window.addEventListener("hashchange", syncSectionFromHash);
+    return () => window.removeEventListener("hashchange", syncSectionFromHash);
+  }, []);
+
+  useEffect(() => {
+    const sections = navItems
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    if (sections.length === 0) return;
+
+    let frame = 0;
+
+    const syncSectionFromScroll = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const headerHeight =
+          document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+        const readingLine = window.scrollY + headerHeight + window.innerHeight * 0.18;
+        const currentSection =
+          [...sections]
+            .reverse()
+            .find((section) => section.offsetTop <= readingLine) ?? sections[0];
+
+        setActiveSection(currentSection.id as NavSectionId);
+      });
+    };
+
+    syncSectionFromScroll();
+    window.addEventListener("scroll", syncSectionFromScroll, { passive: true });
+    window.addEventListener("resize", syncSectionFromScroll);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", syncSectionFromScroll);
+      window.removeEventListener("resize", syncSectionFromScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeSection) return;
+
+    const activeLink = document.querySelector<HTMLElement>(
+      `.site-header [data-nav-target="${activeSection}"]`,
+    );
+    const nav = activeLink?.closest("nav");
+
+    if (!activeLink || !(nav instanceof HTMLElement)) return;
+
+    const targetLeft = activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2;
+
+    nav.scrollTo({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      left: Math.max(0, targetLeft),
+    });
+  }, [activeSection]);
 
   const filtered = useMemo(
     () =>
@@ -392,6 +484,7 @@ export default function Home() {
 
   return (
     <>
+      <SporttechMotion />
       {isPreloading && (
         <section
           aria-label="運動X科技預算小幫手載入中"
@@ -426,13 +519,21 @@ export default function Home() {
             <span>運動X科技預算小幫手</span>
           </a>
           <nav aria-label="主要區塊">
-            <a href="#overview">總覽說明</a>
-            <a href="#query">查詢預算</a>
-            <a href="#sports">運動項目表</a>
-            <a href="#sources">資料來源</a>
+            {navItems.map((item) => (
+              <a
+                aria-current={activeSection === item.id ? "location" : undefined}
+                className={activeSection === item.id ? "active" : undefined}
+                data-nav-target={item.id}
+                href={`#${item.id}`}
+                key={item.id}
+                onClick={() => setActiveSection(item.id)}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
         </header>
-      <section className="masthead">
+      <section className="masthead motion-reveal">
         <figure className="hero-visual">
           <picture>
             <source media="(max-width: 640px)" srcSet="/sporttech-budget-hero-small.jpg" />
@@ -462,7 +563,7 @@ export default function Home() {
       </section>
 
       <section className="overview-section" id="overview" aria-labelledby="overview-title">
-        <div className="section-heading">
+        <div className="section-heading motion-reveal">
           <p className="eyebrow">overview</p>
           <h2 id="overview-title"><span className="heading-icon" aria-hidden="true"><LucideIcon name="layout-dashboard" /></span>總覽說明</h2>
           <p>用四個指標快速抓預算規模、科研線索、地方場域與協會角色。</p>
@@ -498,7 +599,7 @@ export default function Home() {
       </section>
 
       <section className="query-section" id="query" aria-labelledby="query-title">
-        <div className="section-heading">
+        <div className="section-heading motion-reveal">
           <p className="eyebrow">query workbench</p>
           <h2 id="query-title"><span className="heading-icon" aria-hidden="true"><LucideIcon name="search" /></span>查詢預算</h2>
           <p>先用預算層級、執行程度與縣市縮小範圍，再切換列表或卡片檢視，點開項目查看來源與公開資訊進度。</p>
@@ -537,7 +638,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="workbench">
+        <div className="workbench motion-reveal">
           <aside className="panel">
             <div className="panel-inner">
               <div className="panel-status">
