@@ -118,7 +118,7 @@ Git 版控應保留可重建網站的來源與設定：
    git status --short
    ```
 
-3. 若需要發布到 GitHub Pages，執行：
+3. 只有在使用者明確同意發布後，才執行：
 
    ```bash
    npm run update:deploy
@@ -130,7 +130,7 @@ Git 版控應保留可重建網站的來源與設定：
    npm run deploy:pages
    ```
 
-   部署流程會更新 GitHub Pages，但不會自動 commit，也不會 force push。
+   部署流程會更新 `gh-pages`，**不經 PR 直接更新正式網站**；它不會自動 commit 原始碼，也不會 force push。
 
 4. 檢查 Git 狀態：
 
@@ -139,7 +139,7 @@ Git 版控應保留可重建網站的來源與設定：
    ```
 
 5. 只 commit 正式 repo 內應追蹤的檔案。
-6. 對外確認以 `https://dinopeng.com/sporttech/` 為準；若該網址與 GitHub Pages 內容不同步，先確認 DNS、Pages 來源或快取。
+6. 發布後執行 `npm run verify:public`，確認 `https://dinopeng.com/sporttech/` 與 `gh-pages` 完全一致；不一致時，先確認 GitHub Pages build 與快取。
 
 ## 命名建議
 

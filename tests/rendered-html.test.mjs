@@ -91,7 +91,6 @@ test("documents the local and git version boundary", async () => {
     favicon,
     renderer,
     updateFlow,
-    syncMainSite,
     verifyStatic,
     verifyPublicSite,
     diagnosePublicSite,
@@ -106,7 +105,6 @@ test("documents the local and git version boundary", async () => {
     readFile(new URL("../public/favicon.svg", import.meta.url), "utf8"),
     readFile(new URL("../scripts/render-static-page.mjs", import.meta.url), "utf8"),
     readFile(new URL("../scripts/update-flow.sh", import.meta.url), "utf8"),
-    readFile(new URL("../scripts/sync-main-site.sh", import.meta.url), "utf8"),
     readFile(new URL("../scripts/verify-static-output.mjs", import.meta.url), "utf8"),
     readFile(new URL("../scripts/verify-public-site.sh", import.meta.url), "utf8"),
     readFile(new URL("../scripts/diagnose-public-site.sh", import.meta.url), "utf8"),
@@ -288,10 +286,8 @@ test("documents the local and git version boundary", async () => {
   assert.match(readme, /## 網站架構/);
   assert.match(readme, /npm run verify:public/);
   assert.match(readme, /npm run status:public/);
-  assert.match(readme, /source main 已是新版但 `gh-pages` 還舊/);
-  assert.match(readme, /`gh-pages` 已是新版但 main-site raw 還舊/);
+  assert.match(readme, /`main` 已是新版但 `gh-pages` 還舊/);
   assert.match(readme, /不要只看 HTTP 200/);
-  assert.match(readme, /主站 workflow 會從 `doublemoreart-dotcom\/sporttech:gh-pages` 同步/);
   assert.match(packageJson, /"status:public": "bash scripts\/diagnose-public-site\.sh"/);
   assert.match(packageJson, /"sync": "npm run build && bash scripts\/sync-static-pages\.sh"/);
   assert.match(packageJson, /"gsap":/);
@@ -339,7 +335,7 @@ test("documents the local and git version boundary", async () => {
   assert.match(sporttechMotion, /scale: 0\.985/);
   assert.match(sporttechMotion, /y: -18/);
   assert.match(sporttechMotion, /blur\(2px\)/);
-  assert.match(verifyPublicSite, /doublemoreart-dotcom\/dinopeng-com/);
+  assert.match(verifyPublicSite, /refs\/heads\/gh-pages/);
   assert.match(verifyPublicSite, /G-K8SEFVT51N/);
   assert.match(verifyPublicSite, /<title>運動X科技預算小幫手<\/title>/);
   assert.match(verifyPublicSite, /sporttech-menu-icon\.png/);
@@ -347,20 +343,18 @@ test("documents the local and git version boundary", async () => {
   assert.match(verifyPublicSite, /data-sport-sort/);
   assert.match(verifyPublicSite, /assets\/favicon\.ico/);
   assert.match(verifyPublicSite, /assets\/og-image\.png/);
-  assert.match(verifyPublicSite, /Live HTML size differs from remote raw HTML/);
+  assert.match(verifyPublicSite, /Live HTML differs from the published gh-pages HTML/);
   assert.match(verifyStatic, /syncStaticNavFromHash/);
   assert.match(verifyStatic, /syncStaticNavFromScroll/);
   assert.match(verifyStatic, /static sticky header offset missing/);
   assert.match(verifyStatic, /scrollIntoView/);
   assert.match(diagnosePublicSite, /SportTech public deployment status/);
   assert.match(diagnosePublicSite, /doublemoreart-dotcom\/sporttech/);
-  assert.match(diagnosePublicSite, /doublemoreart-dotcom\/dinopeng-com/);
   assert.match(diagnosePublicSite, /Local generated static output/);
   assert.match(diagnosePublicSite, /Source repo gh-pages \/index\.html/);
-  assert.match(diagnosePublicSite, /Main-site raw \/sporttech\/index\.html/);
   assert.match(diagnosePublicSite, /Live public URL/);
+  assert.match(diagnosePublicSite, /gh-pages is current, but the live site does not match it yet/);
   assert.match(diagnosePublicSite, /source main is current, but sporttech gh-pages is stale/);
-  assert.match(diagnosePublicSite, /source repo and gh-pages are current, but main-site repo has not been synced/);
   assert.match(readme, /## 本機版/);
   assert.match(readme, /## Git 版控版/);
   assert.match(readme, /## 交付版/);
@@ -377,34 +371,21 @@ test("documents the local and git version boundary", async () => {
   assert.match(readme, /重產 favicon 與社群分享縮圖/);
   assert.match(readme, /社群轉發 metadata/);
   assert.match(readme, /git diff --stat/);
-  assert.match(readme, /正式站同步來源/);
+  assert.match(readme, /正式站發布來源/);
   assert.match(readme, /outputs\/github-pages\/sporttech\/index\.html/);
   assert.match(readme, /doublemoreart-dotcom\/sporttech/);
-  assert.match(readme, /doublemoreart-dotcom\/dinopeng-com/);
-  assert.match(readme, /正式網域主站/);
-  assert.match(readme, /### 2\. 同步正式站本機檔案/);
-  assert.match(readme, /npm run sync:main-site/);
-  assert.match(readme, /npm run sync:main-site:dry-run/);
-  assert.match(readme, /它不會 commit、不會 push/);
   assert.match(readme, /pull --ff-only origin main/);
-  assert.match(readme, /若主站本機 repo 顯示 `behind`/);
-  assert.match(readme, /### 3\. Git 推版/);
-  assert.match(readme, /Source repo 推版/);
-  assert.match(readme, /這不會直接更新 `https:\/\/dinopeng\.com\/sporttech\/`/);
-  assert.match(readme, /SportTech Pages 推版/);
-  assert.match(readme, /主站自動同步流程會讀這個分支/);
-  assert.match(readme, /正式網址推版/);
-  assert.match(readme, /這才會讓 `https:\/\/dinopeng\.com\/sporttech\/` 變更/);
+  assert.match(readme, /### 2\. 更新原始碼/);
+  assert.match(readme, /### 3\. 發布正式網站/);
+  assert.match(readme, /不經 PR 直接上線/);
   assert.match(readme, /git fetch origin/);
   assert.match(readme, /git pull --ff-only origin main/);
-  assert.match(readme, /npm run sync:main-site/);
   assert.match(readme, /npm run deploy:pages/);
   assert.match(readme, /git status -sb/);
   assert.match(readme, /git diff --stat/);
-  assert.match(readme, /git push origin main/);
   assert.match(readme, /不要 force push/);
-  assert.match(readme, /git add sporttech/);
-  assert.match(readme, /### 4\. GitHub Pages 發布/);
+  assert.match(readme, /### 4\. 確認正式網站/);
+  assert.match(readme, /### 5\. 回退/);
   assert.match(readme, /npm run update:deploy/);
   assert.match(readme, /curl -L -I https:\/\/dinopeng\.com\/sporttech\//);
   assert.match(readme, /last-modified/);
@@ -412,10 +393,9 @@ test("documents the local and git version boundary", async () => {
   assert.match(updateFlow, /Local-first update policy/);
   assert.match(updateFlow, /never commits, pushes, logs in, creates tokens, or deploys/);
   assert.match(updateFlow, /Pushing doublemoreart-dotcom\/sporttech updates source code only/);
-  assert.match(updateFlow, /dinopeng\.com\/sporttech\/ updates only after publishing sporttech gh-pages, then syncing and pushing the main-site repo/);
+  assert.match(updateFlow, /Publishing sporttech gh-pages updates dinopeng\.com\/sporttech\/ directly/);
   assert.match(updateFlow, /doublemoreart-dotcom\/sporttech\/tree\/gh-pages/);
-  assert.match(updateFlow, /local review first; main-site sync and Git push only after an explicit user request/);
-  assert.match(updateFlow, /doublemoreart-dotcom\/dinopeng-com/);
+  assert.match(updateFlow, /local review first; publish and Git push only after an explicit user request/);
   assert.match(updateFlow, /regenerate derived share assets/);
   assert.match(updateFlow, /npm run assets:social/);
   assert.match(updateFlow, /Step 6\/6: review local change summary/);
@@ -423,8 +403,7 @@ test("documents the local and git version boundary", async () => {
   assert.match(updateFlow, /Local review anchors/);
   assert.match(updateFlow, /sporttech-budget-static-v2\.html#sports/);
   assert.match(updateFlow, /static fallback JS controls menu active state/);
-  assert.match(updateFlow, /Do not sync the main site or push Git until the user explicitly asks/);
-  assert.match(updateFlow, /npm run sync:main-site/);
+  assert.match(updateFlow, /Do not publish or push Git until the user explicitly asks/);
   assert.match(updateFlow, /git status -sb/);
   assert.match(updateFlow, /Changed file summary/);
   assert.match(updateFlow, /git diff --stat/);
@@ -436,24 +415,14 @@ test("documents the local and git version boundary", async () => {
   assert.match(updateFlow, /then run npm run status:public/);
   assert.match(updateFlow, /If the user says to update https:\/\/dinopeng\.com\/sporttech\//);
   assert.match(updateFlow, /make sure source main is committed and pushed/);
-  assert.match(updateFlow, /npm run deploy:pages to update doublemoreart-dotcom\/sporttech:gh-pages/);
-  assert.match(updateFlow, /fast-forward the main-site repo/);
-  assert.match(updateFlow, /run npm run status:public to locate any source\/gh-pages\/main-site\/live mismatch/);
-  assert.match(updateFlow, /run npm run verify:public to compare remote main, raw HTML, and live HTML markers/);
-  assert.match(updateFlow, /After updating https:\/\/dinopeng\.com\/sporttech\/ from the main-site repo, run/);
+  assert.match(updateFlow, /npm run update:deploy to rebuild, check, and publish doublemoreart-dotcom\/sporttech:gh-pages/);
+  assert.match(updateFlow, /run npm run status:public to locate any source\/gh-pages\/live mismatch/);
+  assert.match(updateFlow, /run npm run verify:public to confirm the live page matches gh-pages/);
+  assert.match(updateFlow, /After publishing https:\/\/dinopeng\.com\/sporttech\/, run/);
   assert.doesNotMatch(updateFlow, /git push|git commit|gh auth login|force push/);
-  assert.match(syncMainSite, /MAIN_SITE_ROOT/);
-  assert.match(syncMainSite, /doublemoreart-dotcom\/dinopeng-com/);
-  assert.match(syncMainSite, /<title>運動X科技預算小幫手<\/title>/);
-  assert.match(syncMainSite, /sporttech-menu-icon\.png/);
-  assert.match(syncMainSite, /href="#sports"/);
-  assert.match(syncMainSite, /npm run sync:main-site:dry-run/);
-  assert.match(syncMainSite, /rsync "\$\{rsync_args\[@\]\}"/);
-  assert.match(syncMainSite, /This command never commits or pushes/);
-  assert.match(syncMainSite, /Main-site repo is behind origin/);
-  assert.match(syncMainSite, /pull --ff-only origin main/);
-  assert.match(syncMainSite, /git -C "\$\{main_site_root\}" status -sb/);
-  assert.doesNotMatch(syncMainSite, /git push|git commit|gh auth login|force push/);
+  for (const source of [packageJson, updateFlow, verifyPublicSite, diagnosePublicSite]) {
+    assert.doesNotMatch(source, /dinopeng-com|main-site|MAIN_SITE_ROOT/);
+  }
   assert.doesNotMatch(page, /_sites-preview|SkeletonPreview|codex-preview/);
 
   await assert.rejects(access(new URL("../app/_sites-preview/SkeletonPreview.tsx", import.meta.url)));
