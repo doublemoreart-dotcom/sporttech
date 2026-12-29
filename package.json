@@ -14,8 +14,6 @@
     "check": "npm run lint && npm test",
     "assets:social": "node scripts/generate-share-assets.mjs",
     "sync": "npm run build && bash scripts/sync-static-pages.sh",
-    "sync:main-site": "bash scripts/sync-main-site.sh",
-    "sync:main-site:dry-run": "bash scripts/sync-main-site.sh --dry-run",
     "verify:static": "node scripts/verify-static-output.mjs",
     "verify:public": "bash scripts/verify-public-site.sh",
     "status:public": "bash scripts/diagnose-public-site.sh",

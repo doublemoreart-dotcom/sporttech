@@ -109,10 +109,12 @@ npm run sync
 
 這個專案採本機優先更新。日常調整時只更新 source 與本機靜態快照；收到明確「推 Git」或「部署」指令前，不進行 commit、push、登入或 token 建立。
 
-目前有兩個不同責任的 repo：
+`doublemoreart-dotcom/sporttech` 同時負責原始碼與正式網站，用兩個分支區分：
 
-- `doublemoreart-dotcom/sporttech`：本工具的 source of truth，負責開發、測試與產生靜態輸出。
-- `doublemoreart-dotcom/dinopeng-com`：正式網域主站，`https://dinopeng.com/sporttech/` 實際由此 repo 的 `/sporttech/` 目錄供應。
+- `main`：原始碼、測試與更新工具。更新 `main` 不會改變正式網站。
+- `gh-pages`：由 `npm run deploy:pages` 產生的靜態網站。GitHub Pages 會把它直接發布到 `https://dinopeng.com/sporttech/`，**更新這個分支就是上線**。
+
+舊的 `dinopeng-com` 主站已停止發布，不需要再同步。網域、`CNAME` 與 DNS 由首頁 repo 管理，不在本 repo 變更。
 
 ### 1. 本機審查
 
@@ -155,123 +157,74 @@ npm run verify:static
 
 若 in-app browser 已開著舊檔，請硬刷新；不要只看目前停留畫面，因為瀏覽器可能保留舊的 hash 位置或舊 fallback script。
 
-正式站同步來源：
+正式站發布來源：
 
 ```text
 ../../outputs/github-pages/sporttech/index.html
 ```
 
-### 2. 同步正式站本機檔案
+### 2. 更新原始碼
 
-只有畫面、互動或靜態輸出有變動，且使用者明確要求更新正式站時，才同步主站 repo：
-
-```bash
-git -C /Users/dino/Documents/Codex/2026-07-14/dinopeng-com-tptrees-dinopeng-com-aidata/work/dinopeng-com fetch origin
-git -C /Users/dino/Documents/Codex/2026-07-14/dinopeng-com-tptrees-dinopeng-com-aidata/work/dinopeng-com pull --ff-only origin main
-npm run sync:main-site
-```
-
-這個命令只會把已驗證的 `outputs/github-pages/sporttech/` 複製到本機主站 repo 的 `/sporttech/` 目錄，並列出主站 `git status -sb`。它不會 commit、不會 push，也不會登入或建立 token。
-若主站本機 repo 顯示 `behind`，同步腳本會停止；先快轉主站再同步，避免用過期的主站狀態覆蓋正式站資料。
-
-若只是想先看會異動哪些主站檔案：
-
-```bash
-npm run sync:main-site:dry-run
-```
-
-同步後請到主站 repo 檢查 diff：
-
-```bash
-cd /Users/dino/Documents/Codex/2026-07-14/dinopeng-com-tptrees-dinopeng-com-aidata/work/dinopeng-com
-git status -sb
-git diff --stat
-```
-
-### 3. Git 推版
-
-只有收到明確「推 Git」指令才進行，且要先判斷這次推的是哪一種：
-
-- **Source repo 推版**：更新 `doublemoreart-dotcom/sporttech` 的原始碼、測試與靜態產出來源。這不會直接更新 `https://dinopeng.com/sporttech/`。
-- **SportTech Pages 推版**：更新 `doublemoreart-dotcom/sporttech` 的 `gh-pages` 分支。主站自動同步流程會讀這個分支。
-- **正式網址推版**：更新 `doublemoreart-dotcom/dinopeng-com` 的 `/sporttech/` 目錄。這才會讓 `https://dinopeng.com/sporttech/` 變更。
-
-若只是更新 source repo：
+只有收到明確「推 Git」指令才進行。從最新的 `main` 建立分支並開 PR，合併前須取得使用者同意：
 
 ```bash
 git fetch origin
+git switch -c <branch> origin/main
 git status -sb
-git log --oneline -5
+git diff --stat
 git add <changed files>
 git commit -m "<message>"
-git push origin main
-npm run status:public
+git push -u origin <branch>
 ```
 
-`status:public` 會把四層狀態攤開：`doublemoreart-dotcom/sporttech` source main、`sporttech` 的 `gh-pages`、`doublemoreart-dotcom/dinopeng-com` 的 raw `/sporttech/index.html`，以及 `https://dinopeng.com/sporttech/` live HTML。若 source main 已是新版但 `gh-pages` 還舊，先跑 `npm run deploy:pages`；若 `gh-pages` 已是新版但 main-site raw 還舊，代表還沒有同步主站 repo。
+合併到 `main` 只更新原始碼，不會更新 `https://dinopeng.com/sporttech/`。推送前先確認遠端是否有新 commit；不要 force push。
 
-若是更新正式網址，必須先補齊 `sporttech/gh-pages`，再同步主站 repo 並推送 `/sporttech/` 目錄：
+### 3. 發布正式網站
+
+只有收到明確「部署」指令才進行。`deploy:pages` 會**不經 PR 直接上線**，執行前必須先確認本機畫面、互動與 RWD，並確定原始碼已合併到 `main`：
 
 ```bash
-cd /Users/dino/Documents/Codex/2026-07-13/referenced-chatgpt-conversation-this-is-untrusted/work/sporttech-budget-map
-npm run sync
-npm run deploy:pages
-cd /Users/dino/Documents/Codex/2026-07-14/dinopeng-com-tptrees-dinopeng-com-aidata/work/dinopeng-com
-git fetch origin
+git switch main
 git pull --ff-only origin main
-git status -sb
-cd /Users/dino/Documents/Codex/2026-07-13/referenced-chatgpt-conversation-this-is-untrusted/work/sporttech-budget-map
-npm run sync:main-site
-cd /Users/dino/Documents/Codex/2026-07-14/dinopeng-com-tptrees-dinopeng-com-aidata/work/dinopeng-com
-git diff --stat
-git add sporttech
-git commit -m "Update sporttech static page"
-git push origin main
-```
-
-推版前先確認遠端是否有新 commit；不要 force push。正式站推完後不要只看 HTTP 200，還要確認 GitHub 遠端 main、固定 commit raw HTML 與正式網址 HTML 都含有新版標記：
-
-```bash
-npm run status:public
-npm run verify:public
-```
-
-若要指定剛推送的主站 commit：
-
-```bash
-npm run verify:public -- --ref=<main-site-commit>
-```
-
-`verify:public` 會檢查：
-
-- `doublemoreart-dotcom/dinopeng-com` 的遠端 `main` commit。
-- 該 commit 的 `sporttech/index.html` 是否包含新版 title、menu icon、GA、運動項目預算表、排序 hook、favicon 與社群縮圖。
-- `https://dinopeng.com/sporttech/` 是否也送出同樣的新版標記。
-- raw HTML 與 live HTML 檔案大小是否一致。
-
-若 GitHub raw 已更新但正式網址還舊，通常是 GitHub Pages/Fastly 快取尚未過期；若 raw/main 也回到舊版，先檢查 `sporttech/gh-pages` 是否舊版。主站 workflow 會從 `doublemoreart-dotcom/sporttech:gh-pages` 同步，所以正式站推版一定要先更新 `gh-pages`，再同步並推主站 repo。
-
-### 4. GitHub Pages 發布
-
-需要發布 `doublemoreart-dotcom/sporttech` repo 自己的 GitHub Pages，或正式站要避免被主站自動同步流程覆蓋時使用：
-
-```bash
 npm run update:deploy
 ```
 
-`update:deploy` 會在檢查與同步通過後部署 GitHub Pages；它不會自動 commit，也不會 force push。部署前仍要先確認本機畫面、互動與 RWD。
+`update:deploy` 會先執行檢查、測試與靜態輸出驗證，全部通過才呼叫 `deploy:pages` 更新 `gh-pages`；它不會自動 commit 原始碼，也不會 force push。若過程中重新產生了 `public/` 內的素材，請另外開 PR 更新 `main`。
 
-目前 `https://dinopeng.com/sporttech/` 由主站 repo 供應，但主站排程會從 `sporttech/gh-pages` 重新同步 `/sporttech/`。若只更新本 repo 的工作流程文件或測試腳本，不一定需要同步主站；若畫面、互動或靜態輸出有變動，請依序更新 source main、`gh-pages`、主站 `/sporttech/`，最後驗證 live URL。
+### 4. 確認正式網站
 
-正式網址更新後可用以下方式確認：
+發布後不要只看 HTTP 200，請確認正式網址與 `gh-pages` 一致：
 
 ```bash
-curl -L -I https://dinopeng.com/sporttech/
-curl -L https://dinopeng.com/sporttech/ | grep '運動X科技預算小幫手'
+npm run status:public
 npm run verify:public
 ```
 
-若 GitHub Pages build 已完成但正式網址還是舊版，先看 header 的 `last-modified`、`etag`、`age` 與 `expires`，通常是 GitHub Pages/Fastly 快取尚未過期。
+- `status:public` 依序檢查 source `main`、`gh-pages` 與正式網址，並指出哪一層還是舊版。`main` 已是新版但 `gh-pages` 還舊，代表尚未發布。
+- `verify:public` 讀取遠端 `gh-pages` 的固定 commit，確認必要標記，再比對正式網址的 HTML 是否完全相同。快取尚未更新時會短暫重試，可用 `VERIFY_PUBLIC_RETRIES` 與 `VERIFY_PUBLIC_RETRY_DELAY` 調整。
+
+若要指定剛發布的 commit：
+
+```bash
+npm run verify:public -- --ref=<gh-pages-commit>
+```
+
+若正式網址仍是舊版，先確認 GitHub Pages build 是否完成，再查看快取：
+
+```bash
+curl -L -I https://dinopeng.com/sporttech/
+```
+
+`last-modified`、`etag` 與 `age` 仍是舊值時，通常是 GitHub Pages/Fastly 快取尚未過期。
+
+### 5. 回退
+
+使用保留歷史的方式回退，不要 `git reset --hard` 或 force push：
+
+- 還沒 commit：`git restore <file>`。
+- 已 commit、還沒 push：`git reset --soft HEAD~1`，保留修改內容。
+- 已合併到 `main`：建立 Revert PR。
+- 已發布到正式網站：先以 Revert PR 恢復 `main`，取得使用者同意後重新執行 `npm run update:deploy`，再執行 `npm run verify:public`。
 
 本專案原始碼位置：
 
