@@ -2094,6 +2094,23 @@ li {
   max-width: 960px;
 }
 
+.footer-copy .made-by {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+}
+
+.made-by a {
+  align-items: center;
+  color: var(--ink);
+  display: inline-flex;
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .footer-meta {
   align-content: start;
   color: var(--ink);

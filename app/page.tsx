@@ -1211,6 +1211,10 @@ export default function Home() {
           <p>
             資料僅作為查詢輔助與脈絡整理，不代表主管機關之正式預算對帳、決算審定或完整授權清單；引用時請回到原始公開來源確認最新版本、授權條款與更新日期。
           </p>
+          <p className="made-by">
+            由 <a href="https://dinopeng.com/">Dino Peng</a> 製作・
+            <a href="https://dinopeng.com/experiments/">看更多實驗作品</a>
+          </p>
         </div>
         <div className="footer-meta" aria-label="版本與授權用途">
           <span>版號 v0.2.3</span>
